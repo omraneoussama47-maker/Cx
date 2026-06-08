@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saisie CT — Classe Témoin</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,sans-serif;background:#f0f2f7;min-height:100vh;padding:16px;}
+.header{background:#1c2b4a;border-radius:12px;padding:14px 20px;margin-bottom:16px;display:flex;align-items:center;gap:12px;}
+.icon{width:38px;height:38px;background:#ea580c;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+.htitle{color:white;font-weight:600;font-size:14px;}
+.hsub{color:#94a3b8;font-size:11px;margin-top:2px;}
+.badge{margin-left:auto;background:#ea580c;color:white;padding:4px 14px;border-radius:20px;font-size:12px;font-weight:600;white-space:nowrap;}
+.panel{background:white;border:1px solid #e2e8f0;border-radius:12px;padding:18px;margin-bottom:14px;}
+.row4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px;margin-bottom:14px;}
+.field label{font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:4px;}
+.field input,.field select{width:100%;padding:7px 10px;font-size:12px;border:1.5px solid #e2e8f0;border-radius:7px;outline:none;background:#f8fafc;}
+.field input:focus,.field select:focus{border-color:#2563eb;background:white;}
+.tests-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.test-block{background:#f8fafc;border-radius:10px;padding:14px;}
+.test-title{font-size:12px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:7px;}
+.pre-title{color:#2563eb;}
+.post-title{color:#16a34a;}
+.tag{color:white;font-size:10px;padding:2px 8px;border-radius:4px;font-weight:700;}
+.tag-pre{background:#2563eb;}
+.tag-post{background:#16a34a;}
+.q-block{background:white;border-radius:8px;padding:12px;margin-bottom:8px;border:1px solid #e2e8f0;}
+.q-block:last-child{margin-bottom:0;}
+.q-label{font-size:11px;font-weight:700;color:#1c2b4a;margin-bottom:10px;}
+.q-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.rep-group label{font-size:10px;font-weight:600;color:#94a3b8;text-transform:uppercase;display:block;margin-bottom:5px;}
+.rep-btns{display:flex;gap:4px;}
+.rbtn{flex:1;padding:6px 2px;border:1px solid #e2e8f0;border-radius:5px;font-size:11px;font-weight:700;cursor:pointer;background:white;color:#94a3b8;text-align:center;}
+.rbtn:hover{border-color:#2563eb;color:#2563eb;}
+.rbtn.sel{background:#2563eb;border-color:#2563eb;color:white;}
+.diff-group label{font-size:10px;font-weight:600;color:#94a3b8;text-transform:uppercase;display:block;margin-bottom:5px;}
+.diff-btns{display:flex;gap:3px;}
+.dbtn{flex:1;padding:6px 2px;border:1px solid #e2e8f0;border-radius:5px;font-size:10px;font-weight:700;cursor:pointer;background:white;color:#94a3b8;text-align:center;}
+.dbtn:hover{border-color:#ea580c;color:#ea580c;}
+.dbtn.sel{background:#ea580c;border-color:#ea580c;color:white;}
+.add-btn{width:100%;padding:11px;background:#ea580c;color:white;border:none;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;}
+.add-btn:hover{background:#c2410c;}
+.table-panel{background:white;border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;}
+.table-top{padding:12px 18px;border-bottom:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;}
+.table-top span{font-size:13px;font-weight:600;}
+.csv-btn{padding:7px 18px;background:#16a34a;color:white;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
+.csv-btn:hover{background:#15803d;}
+.clear-btn{padding:7px 12px;background:transparent;color:#dc2626;border:1px solid #dc2626;border-radius:6px;font-size:12px;cursor:pointer;}
+.clear-btn:hover{background:#dc2626;color:white;}
+table{width:100%;border-collapse:collapse;font-size:11px;}
+thead th{background:#f8fafc;color:#94a3b8;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;padding:8px 10px;text-align:center;border-bottom:1px solid #e2e8f0;white-space:nowrap;}
+tbody tr{border-bottom:1px solid #e2e8f0;}
+tbody tr:hover{background:#f8fafc;}
+tbody td{padding:7px 10px;text-align:center;font-size:11px;}
+.del-btn{background:none;border:none;cursor:pointer;font-size:13px;color:#94a3b8;}
+.del-btn:hover{color:#dc2626;}
+.empty{text-align:center;padding:30px;color:#94a3b8;font-size:13px;}
+.toast{position:fixed;bottom:20px;right:20px;padding:10px 18px;border-radius:8px;font-size:12px;font-weight:500;transform:translateY(60px);opacity:0;transition:all .25s;z-index:999;color:white;}
+.toast.show{transform:translateY(0);opacity:1;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="icon">🏫</div>
+  <div>
+    <div class="htitle">Saisie Classe Expérimentale (CX) — Pré-test & Post-test</div>
+    <div class="hsub">OMRANE Oussama · Pr. ELFAGRICH Mahfoud · CRMEF de Fès · 2025-2026</div>
+  </div>
+  <div class="badge" id="cnt">0 élèves</div>
+</div>
+
+<div class="panel">
+  <div class="row4">
+    <div class="field"><label>Nom</label><input id="nom" placeholder="Eleve1"></div>
+    <div class="field"><label>Prénom</label><input id="prenom" placeholder="P0"></div>
+    <div class="field"><label>Classe</label><input id="classe" placeholder="3AC4" value="3AC4"></div>
+    <div class="field"><label>Date</label><input id="date" type="date"></div>
+  </div>
+
+  <div class="tests-grid">
+    <!-- PRÉ-TEST -->
+    <div class="test-block">
+      <div class="test-title pre-title"><span class="tag tag-pre">PRÉ-TEST A</span> Questionnaire initial</div>
+      <div class="q-block">
+        <div class="q-label">Q1A — Dans un circuit, on ajoute une résistance. Que va-t-il se passer ?</div>
+        <div class="q-row">
+          <div class="rep-group">
+            <label>Réponse</label>
+            <div class="rep-btns" id="q1a-rep">
+              <button class="rbtn" onclick="setR('q1a-rep','A',this)">A</button>
+              <button class="rbtn" onclick="setR('q1a-rep','B',this)">B</button>
+              <button class="rbtn" onclick="setR('q1a-rep','C',this)">C</button>
+              <button class="rbtn" onclick="setR('q1a-rep','D',this)">D</button>
+            </div>
+          </div>
+          <div class="diff-group">
+            <label>Difficulté (1–5)</label>
+            <div class="diff-btns" id="q1a-diff">
+              <button class="dbtn" onclick="setD('q1a-diff',1,this)">1</button>
+              <button class="dbtn" onclick="setD('q1a-diff',2,this)">2</button>
+              <button class="dbtn" onclick="setD('q1a-diff',3,this)">3</button>
+              <button class="dbtn" onclick="setD('q1a-diff',4,this)">4</button>
+              <button class="dbtn" onclick="setD('q1a-diff',5,this)">5</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Q2A — Une résistance est un composant qui :</div>
+        <div class="q-row">
+          <div class="rep-group">
+            <label>Réponse</label>
+            <div class="rep-btns" id="q2a-rep">
+              <button class="rbtn" onclick="setR('q2a-rep','A',this)">A</button>
+              <button class="rbtn" onclick="setR('q2a-rep','B',this)">B</button>
+              <button class="rbtn" onclick="setR('q2a-rep','C',this)">C</button>
+              <button class="rbtn" onclick="setR('q2a-rep','D',this)">D</button>
+            </div>
+          </div>
+          <div class="diff-group">
+            <label>Difficulté (1–5)</label>
+            <div class="diff-btns" id="q2a-diff">
+              <button class="dbtn" onclick="setD('q2a-diff',1,this)">1</button>
+              <button class="dbtn" onclick="setD('q2a-diff',2,this)">2</button>
+              <button class="dbtn" onclick="setD('q2a-diff',3,this)">3</button>
+              <button class="dbtn" onclick="setD('q2a-diff',4,this)">4</button>
+              <button class="dbtn" onclick="setD('q2a-diff',5,this)">5</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- POST-TEST -->
+    <div class="test-block">
+      <div class="test-title post-title"><span class="tag tag-post">POST-TEST B</span> Questionnaire final</div>
+      <div class="q-block">
+        <div class="q-label">Q1B — Dans quel circuit la lampe brille-t-elle le moins ?</div>
+        <div class="q-row">
+          <div class="rep-group">
+            <label>Réponse</label>
+            <div class="rep-btns" id="q1b-rep">
+              <button class="rbtn" onclick="setR('q1b-rep','A',this)">A</button>
+              <button class="rbtn" onclick="setR('q1b-rep','B',this)">B</button>
+              <button class="rbtn" onclick="setR('q1b-rep','C',this)">C</button>
+              <button class="rbtn" onclick="setR('q1b-rep','D',this)">D</button>
+            </div>
+          </div>
+          <div class="diff-group">
+            <label>Difficulté (1–5)</label>
+            <div class="diff-btns" id="q1b-diff">
+              <button class="dbtn" onclick="setD('q1b-diff',1,this)">1</button>
+              <button class="dbtn" onclick="setD('q1b-diff',2,this)">2</button>
+              <button class="dbtn" onclick="setD('q1b-diff',3,this)">3</button>
+              <button class="dbtn" onclick="setD('q1b-diff',4,this)">4</button>
+              <button class="dbtn" onclick="setD('q1b-diff',5,this)">5</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="q-block">
+        <div class="q-label">Q2B — La valeur d'une résistance se mesure en :</div>
+        <div class="q-row">
+          <div class="rep-group">
+            <label>Réponse</label>
+            <div class="rep-btns" id="q2b-rep">
+              <button class="rbtn" onclick="setR('q2b-rep','A',this)">A</button>
+              <button class="rbtn" onclick="setR('q2b-rep','B',this)">B</button>
+              <button class="rbtn" onclick="setR('q2b-rep','C',this)">C</button>
+              <button class="rbtn" onclick="setR('q2b-rep','D',this)">D</button>
+            </div>
+          </div>
+          <div class="diff-group">
+            <label>Difficulté (1–5)</label>
+            <div class="diff-btns" id="q2b-diff">
+              <button class="dbtn" onclick="setD('q2b-diff',1,this)">1</button>
+              <button class="dbtn" onclick="setD('q2b-diff',2,this)">2</button>
+              <button class="dbtn" onclick="setD('q2b-diff',3,this)">3</button>
+              <button class="dbtn" onclick="setD('q2b-diff',4,this)">4</button>
+              <button class="dbtn" onclick="setD('q2b-diff',5,this)">5</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button class="add-btn" onclick="addEntry()">+ Enregistrer élève CX</button>
+</div>
+
+<div class="table-panel">
+  <div class="table-top">
+    <span>Données CX — <span id="nb">0</span> élève(s)</span>
+    <div style="display:flex;gap:8px">
+      <button class="csv-btn" onclick="exportCSV()">⬇ Exporter CSV</button>
+      <button class="clear-btn" onclick="clearAll()">Effacer</button>
+    </div>
+  </div>
+  <div id="tbl" style="overflow-x:auto"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const rs={};
+const ds={};
+
+function setR(id,val,btn){
+  rs[id]=val;
+  document.querySelectorAll('#'+id+' .rbtn').forEach(b=>{b.classList.remove('sel');});
+  btn.classList.add('sel');
+}
+function setD(id,val,btn){
+  ds[id]=val;
+  document.querySelectorAll('#'+id+' .dbtn').forEach(b=>{b.classList.remove('sel');});
+  btn.classList.add('sel');
+}
+
+let data=JSON.parse(localStorage.getItem('cx_data')||'[]');
+
+function save(){
+  localStorage.setItem('cx_data',JSON.stringify(data));
+  document.getElementById('cnt').textContent=data.length+' élève'+(data.length!==1?'s':'');
+  document.getElementById('nb').textContent=data.length;
+  renderTable();
+}
+
+function addEntry(){
+  const nom=document.getElementById('nom').value.trim();
+  const prenom=document.getElementById('prenom').value.trim();
+  const classe=document.getElementById('classe').value.trim();
+  const date=document.getElementById('date').value;
+  if(!nom||!prenom||!classe||!date){toast('Remplissez tous les champs.','#dc2626');return;}
+  const fields=['q1a-rep','q2a-rep','q1b-rep','q2b-rep'];
+  const dfields=['q1a-diff','q2a-diff','q1b-diff','q2b-diff'];
+  for(const f of fields){if(!rs[f]){toast('Sélectionnez la réponse '+f+'.','#dc2626');return;}}
+  for(const f of dfields){if(!ds[f]){toast('Sélectionnez la difficulté '+f+'.','#dc2626');return;}}
+  data.push({
+    id:Date.now(),nom,prenom,classe,date,
+    q1a_rep:rs['q1a-rep'],q1a_diff:ds['q1a-diff'],
+    q2a_rep:rs['q2a-rep'],q2a_diff:ds['q2a-diff'],
+    q1b_rep:rs['q1b-rep'],q1b_diff:ds['q1b-diff'],
+    q2b_rep:rs['q2b-rep'],q2b_diff:ds['q2b-diff'],
+  });
+  save();reset();toast(nom+' '+prenom+' enregistré.','#16a34a');
+}
+
+function reset(){
+  ['nom','prenom'].forEach(f=>document.getElementById(f).value='');
+  ['q1a-rep','q2a-rep','q1b-rep','q2b-rep'].forEach(id=>{rs[id]=null;document.querySelectorAll('#'+id+' .rbtn').forEach(b=>b.classList.remove('sel'));});
+  ['q1a-diff','q2a-diff','q1b-diff','q2b-diff'].forEach(id=>{ds[id]=null;document.querySelectorAll('#'+id+' .dbtn').forEach(b=>b.classList.remove('sel'));});
+}
+
+function del(id){data=data.filter(e=>e.id!==id);save();}
+function clearAll(){if(!confirm('Effacer toutes les données ?'))return;data=[];save();}
+
+function renderTable(){
+  const c=document.getElementById('tbl');
+  if(!data.length){c.innerHTML='<div class="empty">Aucune donnée saisie.</div>';return;}
+  const rows=data.map((e,i)=>`<tr>
+    <td style="font-weight:600;color:#94a3b8">${i+1}</td>
+    <td style="font-weight:600;text-align:left">${e.nom}</td>
+    <td style="text-align:left">${e.prenom}</td>
+    <td>${e.classe}</td>
+    <td>${e.date}</td>
+    <td style="color:${e.q1a_rep==='B'?'#16a34a':'#dc2626'};font-weight:700">${e.q1a_rep}</td>
+    <td>${e.q1a_diff}</td>
+    <td style="color:${e.q2a_rep==='C'?'#16a34a':'#dc2626'};font-weight:700">${e.q2a_rep}</td>
+    <td>${e.q2a_diff}</td>
+    <td style="color:${e.q1b_rep==='B'?'#16a34a':'#dc2626'};font-weight:700">${e.q1b_rep}</td>
+    <td>${e.q1b_diff}</td>
+    <td style="color:${e.q2b_rep==='C'?'#16a34a':'#dc2626'};font-weight:700">${e.q2b_rep}</td>
+    <td>${e.q2b_diff}</td>
+    <td><button class="del-btn" onclick="del(${e.id})">🗑</button></td>
+  </tr>`).join('');
+  c.innerHTML=`<table>
+    <thead><tr>
+      <th>#</th><th style="text-align:left">Nom</th><th style="text-align:left">Prénom</th>
+      <th>Classe</th><th>Date</th>
+      <th>Q1A_Rep</th><th>Q1A_Diff</th>
+      <th>Q2A_Rep</th><th>Q2A_Diff</th>
+      <th>Q1B_Rep</th><th>Q1B_Diff</th>
+      <th>Q2B_Rep</th><th>Q2B_Diff</th>
+      <th></th>
+    </tr></thead>
+    <tbody>${rows}</tbody>
+  </table>`;
+}
+
+function exportCSV(){
+  if(!data.length){toast('Aucune donnée.','#dc2626');return;}
+  const SEP=',';
+  const h='Nom,Prenom,Classe,Date,Q1A_Reponse,Q1A_Difficulte,Q2A_Reponse,Q2A_Difficulte,Q1B_Reponse,Q1B_Difficulte,Q2B_Reponse,Q2B_Difficulte';
+  const rows=data.map(e=>[
+    e.nom,e.prenom,e.classe,e.date,
+    e.q1a_rep,e.q1a_diff,
+    e.q2a_rep,e.q2a_diff,
+    e.q1b_rep,e.q1b_diff,
+    e.q2b_rep,e.q2b_diff
+  ].join(SEP));
+  const csv='\uFEFF'+[h,...rows].join('\r\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download='CX_'+new Date().toISOString().slice(0,10)+'.csv';a.click();
+  toast('CSV exporté !','#16a34a');
+}
+
+function toast(msg,col){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.background=col;t.classList.add('show');
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2800);
+}
+save();
+</script>
+</body>
+</html>
